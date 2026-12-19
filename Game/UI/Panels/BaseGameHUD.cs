@@ -944,13 +944,15 @@ public class BaseGameHUD : GameUIPanelBase {
     }
 
     private void UpdateToolkitStatBar(
-        UIGameRPGObject driver, string elementName, ref float lastFill) {
+        UIGameRPGObject driver, string elementName, ref float lastFill, float scale = 1f) {
 
         float val = PumpRpgDriver(driver);
 
         if(val < 0f) {
             return;
         }
+
+        val *= scale;
 
         // Runs every frame: only touch the element when the eased value actually moved. The driver
         // rounds to 2 decimals, so this settles rather than writing a hair of difference forever.
@@ -966,6 +968,11 @@ public class BaseGameHUD : GameUIPanelBase {
         UIUtil.SetSliderValue(UIUtil.ResolveDeep(viewRoot, elementName), val);
     }
 
+    // Scales the energy bar's fill: a game with a per-round energy meter shows it on the same bar.
+    protected virtual float energyFillScale {
+        get { return 1f; }
+    }
+
     private void UpdateToolkitStatBars() {
 
         if(!isToolkitPanel || !toolkitChromeShown) {
@@ -975,7 +982,7 @@ public class BaseGameHUD : GameUIPanelBase {
         ResolveRpgDrivers();
 
         UpdateToolkitStatBar(rpgHealthDriver, "ProgressRPGHealth", ref lastHealthFill);
-        UpdateToolkitStatBar(rpgEnergyDriver, "ProgressRPGEnergy", ref lastEnergyFill);
+        UpdateToolkitStatBar(rpgEnergyDriver, "ProgressRPGEnergy", ref lastEnergyFill, energyFillScale);
         UpdateToolkitStatBar(
             rpgHitHealthDriver, "ProgressRPGPlayerHitHealth", ref lastHitHealthFill);
     }
