@@ -43,6 +43,8 @@ public static class GameWorldsListRows {
                 UIUtil.UpdateLabelObject(item, "LabelGoal",
                     L10n.TrOrDefault("game_ui_worlds_more_to_come", "More to come"));
                 UIUtil.UpdateLabelObject(item, "LabelStage", "");
+                UIUtil.HideObject(UIUtil.ResolveDeep(item, "RewardCoins"));
+                UIUtil.HideObject(UIUtil.ResolveDeep(item, "LabelRewardXP"));
                 UIUtil.SetElementName(play, "ButtonActionTeaser");
                 UIUtil.SetElementEnabled(play, false);
                 continue;
@@ -59,8 +61,52 @@ public static class GameWorldsListRows {
             UIUtil.UpdateLabelObject(item, "LabelStage",
                 L10n.TrOrDefault("game_ui_arcade_stage", "STAGE {0}", stage + 1));
 
+            FillArcadeReward(item, actions);
+
             UIUtil.SetElementName(play,
                 BaseUIButtonNames.buttonGamePlay + "$" + AppContentStateMeta.appContentStateGameArcade + "$" + row.code);
+        }
+    }
+
+    // What meeting the stage's goals earns at least: its coins, and the XP those coins and kills are
+    // worth by the round's own formula (GamePlayerRuntimeData.totalXPValue). A longer round earns more.
+    static void FillArcadeReward(Engine.UI.UIRef item, List<AppContentCollectItem> actions) {
+
+        GamePlayerRuntimeData earned = new GamePlayerRuntimeData();
+
+        foreach(AppContentCollectItem action in actions) {
+
+            if(action.data == null) {
+                continue;
+            }
+
+            if(action.code == "action-collect") {
+                earned.coins += action.data.valDouble;
+            }
+            else if(action.code == "action-kill") {
+                earned.kills += action.data.valDouble;
+            }
+        }
+
+        System.IFormatProvider format = L10n.NumberFormat;
+
+        Engine.UI.UIRef coins = UIUtil.ResolveDeep(item, "RewardCoins");
+        Engine.UI.UIRef xp = UIUtil.ResolveDeep(item, "LabelRewardXP");
+
+        if(earned.coins > 0) {
+            UIUtil.ShowObject(coins);
+            UIUtil.UpdateLabelObject(item, "LabelRewardCoins", earned.coins.ToString("N0", format) + "+");
+        }
+        else {
+            UIUtil.HideObject(coins);
+        }
+
+        if(earned.totalXPValue > 0) {
+            UIUtil.ShowObject(xp);
+            UIUtil.UpdateLabelObject(item, "LabelRewardXP", earned.totalXPValue.ToString("N0", format) + "+ XP");
+        }
+        else {
+            UIUtil.HideObject(xp);
         }
     }
 
