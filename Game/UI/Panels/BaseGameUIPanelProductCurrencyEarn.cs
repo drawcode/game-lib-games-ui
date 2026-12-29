@@ -150,12 +150,20 @@ public class BaseGameUIPanelProductCurrencyEarn : GameUIPanelBase {
 
     }
 
+    // True when this visit to a social or website tile pays. The default pays every time; a game that sells the tiles as
+    // one time overrides it and remembers the claim.
+    protected virtual bool ClaimEarn(string code) {
+        return true;
+    }
+
     public virtual void OnFacebookLike(string account) {
 
         LogUtil.Log("OnFacebookLike:" + " account:" + account);
 
         //if(url) {
-        GameProfileRPGs.Current.AddCurrency(100);
+        if(ClaimEarn("facebook")) {
+            GameProfileRPGs.Current.AddCurrency(100);
+        }
         //}
 
     }
@@ -165,7 +173,9 @@ public class BaseGameUIPanelProductCurrencyEarn : GameUIPanelBase {
         LogUtil.Log("OnTwitterFollow:" + " account:" + account);
 
         //if(url) {
-        GameProfileRPGs.Current.AddCurrency(100);
+        if(ClaimEarn("twitter")) {
+            GameProfileRPGs.Current.AddCurrency(100);
+        }
         //}
 
     }
@@ -175,7 +185,9 @@ public class BaseGameUIPanelProductCurrencyEarn : GameUIPanelBase {
         LogUtil.Log("OnWebsiteViewed:" + " url:" + url);
 
         //if(url) {
-        GameProfileRPGs.Current.AddCurrency(100);
+        if(ClaimEarn("website")) {
+            GameProfileRPGs.Current.AddCurrency(100);
+        }
         //}
 
     }
